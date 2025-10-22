@@ -1,0 +1,106 @@
+task 1: Make exploratory testing and provide a testing report for a Factorial calculation page: https://qainterview.pythonanywhere.com/
+
+Below is a sample exploratory testing report and defect log for the factorial calculator app at https://qainterview.pythonanywhere.com/. I will cover a variety of test types (functional, boundary, negative, usability, performance, security/robustness) and propose follow-ups.:
+
+1. Scope & Overview
+Application under test: a web page (“The greatest factorial calculator!”) that takes a user input number, then computes and displays its factorial. 
+qainterview.pythonanywhere.com
+
+Goal: verify correctness, robustness, usability, stability, and identify defects or limitations.
+
+Since this is a simple calculator, many edge cases and limits should be exercised.
+2. Test Approach / Strategy
+Exploratory testing: interact manually, vary inputs, observe outputs, check error behavior, check UI elements and links.
+
+Equivalence partitioning & boundary value analysis for input domain.
+
+Negative / invalid input testing.
+
+Stress / large values / performance testing.
+
+Robustness / special characters / injection / unsupported formats testing.
+
+Usability / UI / accessibility checks.
+
+Cross-browser / mobile observations (if time).
+
+Logging / console / error handling observations via browser dev tools.
+3. Test Environment / Setup
+
+Browser(s): Chrome (latest), Firefox, Edge
+
+OS: Windows / macOS / Linux
+
+Network: normal latency
+
+Developer tools open (Console, Network tab)
+
+Clean cache, no prior state.
+3. Test Environment / Setup
+
+Browser(s): Chrome (latest), Firefox, Edge
+
+OS: Windows / macOS / Linux
+
+Network: normal latency
+
+Developer tools open (Console, Network tab)
+
+Clean cache, no prior state.
+
+4. Test Cases & Observations
+
+Below is a table of representative test scenarios(positive/negative/boundary/ui,ux/secruity)
+| #  | Test scenario                         | Input / Steps                                          | Expected behavior                                               | Actual behavior / Notes                                                          | Severity / Comments                 |
+| -- | ------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| 1  | Valid small integer                   | `0` ,'+0', '0.0', '+0.0'                                             | Should show “The factorial of 0 is: 1”                          | Observed “The factorial of 0 is: 1” (good)                                       | –                                   |
+| 2  | Valid small integer                   | `1` → Calculate                                        | “The factorial of 1 is: 1”                                      | OK                                                                               | –                                   |
+| 3  | Valid moderate integer                | `5` → Calculate                                        | “The factorial of 5 is: 120”                                    | OK                                                                               | –                                   |
+| 4  | Larger integer within safe range 1    | `10` → Calculate                                       | “The factorial of 10 is: 3628800”                               | OK                                                                               | –                                   |
+| 5  | Larger integer within safe range 2    | `20` → Calculate                                       | “The factorial of 20 is: 2432902008176640000"                   | Works                                                                            | arithmetic limit test(Close to the numerical upper limit of many programming languages)                                  |
+| 6  | Very large integer                    | `100` → Calculate                                      | Should compute or handle gracefully                             | Works.(Scientific notation)                                                      | performance                         |
+| 7  | Very large integer(couldnt calculate) |'110','150','170','180,''200','175','171'               | some number could compute                                       | number larger than 170, display 'Infinity'                                       | High severity/Boundary              |
+| 8  | Extremely large integer               | `500`, '700', '800', '900','950', '990', '991-999',`1000`| not compute or show error / warning                           | number larger than 170, display 'Infinity' and number larger than 991, 500 error | High severity/Boundary              |
+
+| 9  | Negative integer                      | `-1` → Calculate                                       | Should show validation error (“invalid input”)                  | Likely throws error / server 500                                                 | High severity                       |
+| 10 | Negative integer                      | '-0' , '-0.0'                                          | Should show “The factorial of 0 is: 1”                          | Observed “The factorial of 0 is: 1” (good)                                       | -                                   |                   
+| 11 | Decimal / fractional number          | `3.5`, (2) → Calculate                                  | Should reject or convert/round or error                         | Please enter an integer                                                          | Medium severity                     |
+| 12 | Leading zeros                         | `0005` → Calculate                                     | Should treat as `5` or warn(maybe format)                       | "The factorial of 0005 is: 120"                                                  | Medium                              |
+| 13 | Very long string digits               | e.g. `9999999999999999999`                             | Reject or error, not crash                                      | 500 error                                                                        | High severity                       |
+
+| 14 | Non-numeric input                     | `abc`, `12abc`, `#@$`                                  | Reject with validation message                                  | Please enter an integer                                                          | Medium                              |
+| 15 | Blank input / empty / only whitespace | <empty> → Calculate                                    | Should prompt user or do nothing                                | Please enter an integer                                                          | Medium                              |
+| 16 | Special characters, control chars     | `10\n`, `\t20`, etc                                    | Reject                                                          | Please enter an integer                                                          | Low/medium                          |
+| 17 | Boundary large + 1                    | If maximum safe is e.g. 170 (for double) then test 171 | Expect overflow or proper message                               | Might show “Infinity”                                                            | Medium/High                         |
+| 18 | Repeated clicks / fast clicks         | Enter `5`, click multiple times rapidly                | Should not duplicate or break                                   | Might queue multiple requests                                                    | Low                                 |
+| 19 | positive sign                         | +5                                                     | “The factorial of 5 is: 120”                                    |ok                                                                                |-                                    |
+| 20 | Scientific notation                   | 5e0                                                    | Reject                                                          | Please enter an integer                                                          |Medium                               |
+| 21 | space before/after/between number     | ' 5', '1 2', '5 '                                      | space before/after number works The factorial of 5 is: 120,     |space before/after number works The factorial of 5 is: 120, 
+                                                                                                        between number not working                                       between number not working: Please enter an integer                                |low                                 | 
+                                                                                                        
+
+| 22 | UI link navigation                    | Click “About”, “Terms and Conditions”, “Privacy” links | Navigate to correct pages                                       | Bug: Terms & Conditions link goes to privacy page                                | Medium                              |
+| 23 | Keyboard enter key                    | After typing number, press Enter (instead of clicking) | Should trigger calculation                                      | If not working, usability issue--not working                                     | Low/Medium                          |
+| 24 | Mobile / responsive layout            | On narrow screen, enter input and compute              | UI should adapt, input visible                                  | Might overflow or layout break                                                   | Low/Medium                          |
+| 25 | Console / network errors              | Monitor XHR, console for JavaScript errors             | No uncaught errors                                              | Might see stack traces or 500 responses                                          | High for robust app                 |
+
+| 26 | xss injection                         |<script>alert('xss')</script>                           |rejeted                                                          | Please enter an integer                                                          |Medium                               |
+
+
+5. Recommendations
+| Area             | Recommendation                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| Input Validation | Add client- and server-side checks (accept only non-negative integers within safe range, e.g., ≤ 170). |
+| Error Handling   | Replace 500 errors with friendly “Input too large” or “Invalid input” messages.                        |
+| Performance      | Cap factorial limit or implement big integer computation safely.                                       |
+| UX               | Allow Enter key submission, disable button during computation, and show loading spinner.               |
+| UI               | Fix broken links, ensure responsive design                             |
+| Security         | Sanitize inputs, rate-limit large submissions, handle exceptions gracefully.                           |
+
+6. Conclusion
+
+✅ Functional correctness: Works well for valid, small integer inputs.
+⚠️ Robustness: Fails gracefully for invalid or large inputs — backend crashes often.
+❌ Validation & Error handling: Missing — high risk of runtime exceptions.
+💡 Overall Quality Score: 6/10 (functional but fragile and unvalidated).
+
